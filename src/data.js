@@ -164,27 +164,53 @@ class Data {
     }
   }
 
-  async findOrCreateUser(identifier, first_name, last_name, organization) {
+  async findEntityId(organization_id) {
+    if (organization_id == null) return null;
+    const { rows } = await this.pool.query({
+      text: 'SELECT id FROM entity WHERE id = $1',
+      values: [organization_id],
+    });
+    return rows.length ? organization_id : null;
+  }
+
+  async findOrCreateUser(
+    identifier,
+    first_name,
+    last_name,
+    organization,
+    organization_id = null,
+  ) {
     const user = await this.findUser(identifier);
+    // An id the device cannot vouch for would violate planter_organization_id_fk
+    // and leave the whole bulk pack retrying forever.
+    const org_id = await this.findEntityId(organization_id);
     if (user == null) {
       var reg = new RegExp('^\\d+$');
       var query2 = null;
       if (reg.test(identifier)) {
         query2 = {
-          text: 'INSERT INTO planter (first_name, last_name, organization, phone) VALUES ($1, $2, $3, $4 ) RETURNING *',
-          values: [first_name, last_name, organization, identifier],
+          text: 'INSERT INTO planter (first_name, last_name, organization, organization_id, phone) VALUES ($1, $2, $3, $4, $5 ) RETURNING *',
+          values: [first_name, last_name, organization, org_id, identifier],
         };
       } else {
         query2 = {
-          text: 'INSERT INTO planter (first_name, last_name, organization, email) VALUES ($1, $2, $3, $4 ) RETURNING *',
-          values: [first_name, last_name, organization, identifier],
+          text: 'INSERT INTO planter (first_name, last_name, organization, organization_id, email) VALUES ($1, $2, $3, $4, $5 ) RETURNING *',
+          values: [first_name, last_name, organization, org_id, identifier],
         };
       }
       const rval = await this.pool.query(query2);
       return rval.rows[0];
-    } else {
+    }
+    if (org_id == null || user.organization_id != null) {
       return user;
     }
+    // On the v2 path treetracker-api has already created this planter, with no
+    // organization, so bind it here. A planter already bound is never moved.
+    const bound = await this.pool.query({
+      text: 'UPDATE planter SET organization_id = $1 WHERE id = $2 AND organization_id IS NULL RETURNING *',
+      values: [org_id, user.id],
+    });
+    return bound.rows[0] || user;
   }
 
   async upsertDevice(body, callback) {
