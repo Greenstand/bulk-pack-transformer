@@ -1,3 +1,10 @@
+# [1.7.0](https://github.com/Greenstand/bulk-pack-transformer/compare/v1.6.9...v1.7.0) (2026-12-14)
+
+
+### Features
+
+* bind planter to organization via organization_id ([08b40d2](https://github.com/Greenstand/bulk-pack-transformer/commit/08b40d27cf6658ef09cf162cc04e7f401a85557b))
+
 ## [1.6.9](https://github.com/Greenstand/bulk-pack-transformer/compare/v1.6.8...v1.6.9) (2023-05-30)
 
 
