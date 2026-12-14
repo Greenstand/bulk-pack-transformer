@@ -8,6 +8,7 @@ const processPlanter = async (planterObject, res, data) => {
     planterObject.first_name,
     planterObject.last_name,
     planterObject.organization,
+    planterObject.organization_id,
   );
   const body = { ...planterObject };
   body.phone = planter.phone;

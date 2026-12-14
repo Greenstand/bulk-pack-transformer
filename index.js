@@ -73,6 +73,7 @@ app.post('/v2/wallet_registrations', async (req, res, next) => {
       lon,
       user_photo_url,
       registered_at,
+      organization_id,
     } = req.body;
 
     await processPlanter(
@@ -83,6 +84,7 @@ app.post('/v2/wallet_registrations', async (req, res, next) => {
         phone,
         email,
         organization: null,
+        organization_id: organization_id || null,
         device_identifier: null,
         lat,
         lon,

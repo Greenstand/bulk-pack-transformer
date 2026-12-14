@@ -40,6 +40,52 @@ describe('The data functions', function () {
     expect(existingUser).to.not.be.null;
   });
 
+  it('creates a user bound to an organization', async () => {
+    const createdUser = await data.findOrCreateUser(
+      'bound@example.com',
+      'Test',
+      'Test2',
+      'Acme Trees',
+      42,
+    );
+    expect(createdUser.organization_id).to.equal(42);
+  });
+
+  it('leaves the organization unset when the id matches no entity', async () => {
+    const createdUser = await data.findOrCreateUser(
+      'unknown-org@example.com',
+      'Test',
+      'Test2',
+      'Acme Trees',
+      999999,
+    );
+    expect(createdUser.organization_id).to.be.null;
+  });
+
+  it('binds an existing planter that has no organization yet', async () => {
+    await data.findOrCreateUser('late-bind@example.com', 'Test', 'Test2', null);
+    const bound = await data.findOrCreateUser(
+      'late-bind@example.com',
+      'Test',
+      'Test2',
+      null,
+      42,
+    );
+    expect(bound.organization_id).to.equal(42);
+  });
+
+  it('never moves a planter that is already bound', async () => {
+    await data.findOrCreateUser('keep-org@example.com', 'T', 'T2', null, 42);
+    const again = await data.findOrCreateUser(
+      'keep-org@example.com',
+      'T',
+      'T2',
+      null,
+      43,
+    );
+    expect(again.organization_id).to.equal(42);
+  });
+
   it('creates a planter registration', async () => {
     const reg = await data.createPlanterRegistration(1, 11, {
       first_name: 'Test',

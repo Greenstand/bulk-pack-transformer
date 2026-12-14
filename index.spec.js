@@ -56,6 +56,7 @@ describe('API', () => {
           first_name: 'first_name',
           last_name: 'last_name',
           organization: 'organization',
+          organization_id: 42,
           device_identifier: 'device_identifier',
           record_uuid: 'record_uuid',
           image_url: 'image_url',
@@ -77,6 +78,7 @@ describe('API', () => {
           first_name,
           last_name,
           organization,
+          42,
         );
         expect(data2Stub).calledWith(1, device_identifier, {
           ...v1PlanterObject,
@@ -96,6 +98,7 @@ describe('API', () => {
           lon: 'lon',
           user_photo_url: 'user_photo_url',
           registered_at: 'registered_at',
+          organization_id: 42,
         };
         await request
           .post('/v2/wallet_registrations')
@@ -104,12 +107,13 @@ describe('API', () => {
 
         const { wallet, first_name, last_name, lat, lon } = v2PlanterObject;
 
-        expect(dataStub).calledWith(wallet, first_name, last_name, null);
+        expect(dataStub).calledWith(wallet, first_name, last_name, null, 42);
         expect(data2Stub).calledWith(1, null, {
           planter_identifier: wallet,
           first_name,
           last_name,
           organization: null,
+          organization_id: 42,
           device_identifier: null,
           lat,
           lon,
